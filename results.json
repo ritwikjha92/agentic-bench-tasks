@@ -1,0 +1,26 @@
+[
+  {
+    "task": "burst-window",
+    "oracle_passed": 17,
+    "oracle_failed": 0,
+    "shortcut_passed": 7,
+    "shortcut_failed": 10,
+    "healthy": true
+  },
+  {
+    "task": "config-layering",
+    "oracle_passed": 17,
+    "oracle_failed": 0,
+    "shortcut_passed": 6,
+    "shortcut_failed": 11,
+    "healthy": true
+  },
+  {
+    "task": "semver-pick",
+    "oracle_passed": 20,
+    "oracle_failed": 0,
+    "shortcut_passed": 9,
+    "shortcut_failed": 11,
+    "healthy": true
+  }
+]
