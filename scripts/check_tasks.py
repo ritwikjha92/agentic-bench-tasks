@@ -32,10 +32,17 @@ def run_pytest(task: Path, app: Path) -> tuple[int, int]:
         [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", str(task / "tests" / "test_outputs.py")],
         capture_output=True, text=True, env=env, cwd=app,
     )
-    tail = proc.stdout.strip().splitlines()[-1] if proc.stdout.strip() else ""
-    passed = int(m.group(1)) if (m := re.search(r"(\d+) passed", tail)) else 0
-    failed = int(m.group(1)) if (m := re.search(r"(\d+) failed", tail)) else 0
-    return passed, failed
+    output = proc.stdout + "\n" + proc.stderr
+    # A collection error or interpreter crash may not produce a normal
+    # pytest summary. Treat it as a failure instead of silently reading 0/0.
+    summaries = re.findall(r"(?:(\d+) passed)?(?:,?\s*(\d+) failed)?(?:,?\s*(\d+) error)?", output)
+    passed = failed = errors = 0
+    for p, f, e in summaries:
+        if p or f or e:
+            passed, failed, errors = int(p or 0), int(f or 0), int(e or 0)
+    if proc.returncode != 0 and failed == 0 and errors == 0:
+        errors = 1
+    return passed, failed + errors
 
 
 def check(task: Path) -> dict:
